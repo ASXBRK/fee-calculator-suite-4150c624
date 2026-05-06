@@ -142,11 +142,11 @@ export function SOACard({
           {soaFee > 0 && (
             <div className="grid grid-cols-2 gap-4 pt-4 border-t border-border">
               <div className="bg-primary/10 rounded-lg p-3 text-center">
-                <p className="text-xs text-muted-foreground mb-1">Shaw & Partners (40%)</p>
+                <p className="text-xs text-muted-foreground mb-1">Shaw & Partners (48.5%)</p>
                 <p className="text-lg font-semibold text-primary">{formatCurrency(soaFee * SHAW_SPLIT)}</p>
               </div>
               <div className="bg-accent/10 rounded-lg p-3 text-center">
-                <p className="text-xs text-muted-foreground mb-1">BPF Wealth Group (60%)</p>
+                <p className="text-xs text-muted-foreground mb-1">BPF Wealth Group (51.5%)</p>
                 <p className="text-lg font-semibold text-accent-foreground">{formatCurrency(soaFee * BPF_SPLIT)}</p>
               </div>
             </div>

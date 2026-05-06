@@ -68,11 +68,11 @@ export function FeeBreakdownCard({ breakdown }: FeeBreakdownCardProps) {
           <p className="text-sm text-muted-foreground mb-3">Fee Split</p>
           <div className="grid grid-cols-2 gap-4">
             <div className="p-4 rounded-lg bg-primary/5 border border-primary/20">
-              <p className="text-xs text-muted-foreground mb-1">Shaw and Partners (40%)</p>
+              <p className="text-xs text-muted-foreground mb-1">Shaw and Partners (48.5%)</p>
               <p className="text-lg font-semibold text-primary">{formatCurrency(breakdown.shawAmount)}</p>
             </div>
             <div className="p-4 rounded-lg bg-accent/10 border border-accent/30">
-              <p className="text-xs text-muted-foreground mb-1">BPF Wealth Group (60%)</p>
+              <p className="text-xs text-muted-foreground mb-1">BPF Wealth Group (51.5%)</p>
               <p className="text-lg font-semibold text-accent-foreground">{formatCurrency(breakdown.bpfAmount)}</p>
             </div>
           </div>

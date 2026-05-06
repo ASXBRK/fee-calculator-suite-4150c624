@@ -58,8 +58,8 @@ export interface PASMPSFees {
 
 // PAS/MPS fees per account
 export const DEFAULT_PASMPS_FEES: PASMPSFees = {
-  pasNew: 792,        // $792 total ($317 Shaw, $475 BPF)
-  pasExisting: 607.2, // $607.20 total ($243 Shaw, $364 BPF)
+  pasNew: 792,        // $792 total ($384 Shaw, $408 BPF)
+  pasExisting: 607.2, // $607.20 total ($294 Shaw, $313 BPF)
   mpsNew: 792,        // Same as PAS
   mpsExisting: 607.2, // Same as PAS
 };
@@ -79,8 +79,8 @@ export const MINIMUM_ADVICE_FEES: MinimumFees = {
 
 export type Administrator = 'heffron' | 'ryans' | 'other' | null;
 
-export const SHAW_SPLIT = 0.4;
-export const BPF_SPLIT = 0.6;
+export const SHAW_SPLIT = 0.485;
+export const BPF_SPLIT = 0.515;
 
 export const HEFFRON_SMSF_FEES: SMSFFees = {
   administrationFee: 2010,
