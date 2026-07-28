@@ -86,6 +86,7 @@ export function FeeCalculator() {
     soaDiscount,
     setSoaDiscount,
     soaFee,
+    atoLevy,
     totalFees
   } = useCalculator();
 
@@ -417,7 +418,8 @@ export function FeeCalculator() {
                     sma={smaTotal}
                     mer={merFee}
                     soa={soaFee}
-                    total={totalFees} 
+                    atoLevy={atoLevy}
+                    total={totalFees}
                   />
                   <Button 
                     onClick={handleExport}

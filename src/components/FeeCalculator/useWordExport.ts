@@ -1,6 +1,6 @@
 import Docxtemplater from 'docxtemplater';
 import PizZip from 'pizzip';
-import { Portfolio, Contribution, FeeBreakdown, DocumentService, SMSFFees, PASMPSItem, SMAStatus, SMAFees, SHAW_SPLIT, BPF_SPLIT } from './types';
+import { Portfolio, Contribution, FeeBreakdown, DocumentService, SMSFFees, PASMPSItem, SMAStatus, SMAFees, SHAW_SPLIT, BPF_SPLIT, ATO_SUPERVISORY_LEVY } from './types';
 
 interface ExportData {
   portfolios: Portfolio[];
@@ -380,7 +380,7 @@ export function useWordExport() {
 
     // Calculate totals
     const totalOngoingFees = data.feeBreakdown.ongoingFeeAmount + data.pasMpsTotal + data.smaTotal;
-    const totalOtherFees = data.merFee + smsfTotal + (data.isSMSF ? 259 : 0); // MER + SMSF admin + ASIC levy
+    const totalOtherFees = data.merFee + smsfTotal + (data.isSMSF ? ATO_SUPERVISORY_LEVY : 0);
 
     // SOA fee calculations
     const soaFeeFullAmount = data.soaAmount;
@@ -432,6 +432,11 @@ export function useWordExport() {
       hasTwoTiers: actualTierCount === 2,
       hasThreeTiers: actualTierCount === 3,
 
+      // Minimum advice fee note (shown when the PAS/MPS minimum overrides the
+      // calculated tier fees, so the tier rows won't sum to the total)
+      minimumFeeApplied: data.feeBreakdown.minimumApplied,
+      minimumFeeAmount: formatCurrency(data.feeBreakdown.minimumAmount),
+
       // Individual tier data for fixed table layouts
       tier1Balance: formatCurrency(tier1.balance),
       tier1Percent: formatPercent(tier1.percent),
@@ -458,8 +463,10 @@ export function useWordExport() {
       hasOngoingSMSFAdmin: data.isSMSF === true && data.smsfFees !== null,
       isEstimateSMSFAdmin: data.administrator === 'other',
 
-      // SMSF
-      smsfAdminFee: data.smsfFees ? formatCurrency(data.smsfFees.administrationFee + data.smsfFees.auditFee) : '',
+      // SMSF - full amount paid to the administrator (admin + audit + ASIC
+      // agent) so the summary row matches the administrator's fee table and
+      // the rows sum to totalOtherFees
+      smsfAdminFee: data.smsfFees ? formatCurrency(smsfTotal) : '',
       smsfAdministrator: data.administrator === 'heffron' ? 'Heffron' : data.administrator === 'ryans' ? 'Ryans' : 'Your Administrator',
 
       // Other administrator fees (custom fees entered by user)

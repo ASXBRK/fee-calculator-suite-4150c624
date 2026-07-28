@@ -82,6 +82,9 @@ export type Administrator = 'heffron' | 'ryans' | 'other' | null;
 export const SHAW_SPLIT = 0.485;
 export const BPF_SPLIT = 0.515;
 
+// Annual SMSF supervisory levy paid to the ATO
+export const ATO_SUPERVISORY_LEVY = 259;
+
 export const HEFFRON_SMSF_FEES: SMSFFees = {
   administrationFee: 2090,
   auditFee: 610,

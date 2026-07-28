@@ -8,10 +8,11 @@ interface TotalFeesCardProps {
   sma?: number;
   mer?: number;
   soa?: number;
+  atoLevy?: number;
   total: number;
 }
 
-export function TotalFeesCard({ ongoingFee, smsfFees, documentServices, pasMps = 0, sma = 0, mer = 0, soa = 0, total }: TotalFeesCardProps) {
+export function TotalFeesCard({ ongoingFee, smsfFees, documentServices, pasMps = 0, sma = 0, mer = 0, soa = 0, atoLevy = 0, total }: TotalFeesCardProps) {
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-AU', {
       style: 'currency',
@@ -38,6 +39,12 @@ export function TotalFeesCard({ ongoingFee, smsfFees, documentServices, pasMps =
             <div className="flex justify-between items-center text-primary-foreground/80">
               <span>SMSF Fees</span>
               <span>{formatCurrency(smsfFees)}</span>
+            </div>
+          )}
+          {atoLevy > 0 && (
+            <div className="flex justify-between items-center text-primary-foreground/80">
+              <span>ATO Supervisory Levy</span>
+              <span>{formatCurrency(atoLevy)}</span>
             </div>
           )}
           {documentServices > 0 && (

@@ -20,6 +20,7 @@ import {
   SMA_FEE_TIERS,
   SMA_EXISTING_FEES,
   MER_ESTIMATE_PERCENTAGE,
+  ATO_SUPERVISORY_LEVY,
 } from './types';
 
 export function useCalculator() {
@@ -456,15 +457,20 @@ export function useCalculator() {
     return soaAmount * (1 - soaDiscount / 100);
   }, [includeSOA, soaAmount, soaDiscount]);
 
+  // SMSFs pay the ATO supervisory levy annually - included so the app total
+  // matches the exported Word doc
+  const atoLevy = isSMSF === true ? ATO_SUPERVISORY_LEVY : 0;
+
   const totalFees = useMemo(() => {
-    return feeBreakdown.ongoingFeeAmount + 
-           (smsfFees?.total || 0) + 
+    return feeBreakdown.ongoingFeeAmount +
+           (smsfFees?.total || 0) +
            documentServiceTotal +
            pasMpsTotal +
            smaTotal +
            merFee +
-           soaFee;
-  }, [feeBreakdown, smsfFees, documentServiceTotal, pasMpsTotal, smaTotal, merFee, soaFee]);
+           soaFee +
+           atoLevy;
+  }, [feeBreakdown, smsfFees, documentServiceTotal, pasMpsTotal, smaTotal, merFee, soaFee, atoLevy]);
 
   return {
     portfolios,
@@ -538,6 +544,7 @@ export function useCalculator() {
     soaDiscount,
     setSoaDiscount,
     soaFee,
+    atoLevy,
     totalFees,
     calculateTieredFee,
   };
