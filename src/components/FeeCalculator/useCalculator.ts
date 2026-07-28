@@ -104,8 +104,13 @@ export function useCalculator() {
     return tiers;
   }, [numberOfTiers, tierRates, isGstExcluding]);
 
+  // Generate an id one above the highest existing id, so removing then
+  // adding items never produces duplicate ids
+  const nextId = (items: { id: string }[]) =>
+    (Math.max(0, ...items.map(item => parseInt(item.id, 10) || 0)) + 1).toString();
+
   const addPortfolio = () => {
-    const newId = (portfolios.length + 1).toString();
+    const newId = nextId(portfolios);
     setPortfolios([...portfolios, { id: newId, name: `Portfolio ${newId}`, balance: 0, acceleratorBalance: 0 }]);
   };
 
@@ -127,7 +132,7 @@ export function useCalculator() {
 
   // Contribution functions
   const addContribution = () => {
-    const newId = (contributions.length + 1).toString();
+    const newId = nextId(contributions);
     setContributions([...contributions, { id: newId, type: 'rollover', amount: 0, div293Applicable: null }]);
   };
 
@@ -169,7 +174,7 @@ export function useCalculator() {
 
   // PAS/MPS functions
   const addPASItem = () => {
-    const newId = (pasItems.length + 1).toString();
+    const newId = nextId(pasItems);
     setPasItems([...pasItems, { id: newId, isNew: null }]);
   };
 
@@ -184,7 +189,7 @@ export function useCalculator() {
   };
 
   const addMPSItem = () => {
-    const newId = (mpsItems.length + 1).toString();
+    const newId = nextId(mpsItems);
     setMpsItems([...mpsItems, { id: newId, isNew: null }]);
   };
 
@@ -229,8 +234,8 @@ export function useCalculator() {
 
     for (let i = 0; i < feeTiers.length && remainingBalance > 0; i++) {
       const tier = feeTiers[i];
-      const tierMax = i === 0 ? tier.max : tier.max - feeTiers[i - 1].max;
-      const amountInTier = Math.min(remainingBalance, i === 0 ? tier.max : remainingBalance);
+      const tierSize = tier.max === Infinity ? Infinity : tier.max - (i === 0 ? 0 : feeTiers[i - 1].max);
+      const amountInTier = Math.min(remainingBalance, tierSize);
       const tierFee = amountInTier * tier.rate;
       
       breakdown.push({

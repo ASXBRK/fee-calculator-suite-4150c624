@@ -101,8 +101,13 @@ export function useWordExport() {
     // Tier thresholds (first $1M, $1M-$2M, $2M+)
     const tierThresholds = [0, 1000000, 2000000];
 
+    // The doc expresses all fees inclusive of GST, so gross up rates entered
+    // ex-GST to match the fees the calculator charges
+    const gstMultiplier = data.isGstExcluding ? 1.1 : 1;
+    const effectiveRates = data.tierRates.map(r => Math.round(r * gstMultiplier * 10000) / 10000);
+
     // Build fee scale description (simple version)
-    const feeScaleDescription = data.tierRates
+    const feeScaleDescription = effectiveRates
       .slice(0, data.numberOfTiers)
       .map((rate) => `${rate}%`)
       .join(' / ');
@@ -111,7 +116,7 @@ export function useWordExport() {
     // e.g., "1.2% on the first $1,000,000 and 0.7% on the balance above" (2 tiers)
     // e.g., "1.2% on the first $1,000,000, 0.7% on the balance between $1,000,001 and $2,000,000 and 0.5% on the balance above $2,000,000" (3 tiers)
     let tierExplanation = '';
-    const rates = data.tierRates.slice(0, data.numberOfTiers);
+    const rates = effectiveRates.slice(0, data.numberOfTiers);
     if (data.numberOfTiers === 2) {
       tierExplanation = `${rates[0]}% on the first $1,000,000 and ${rates[1]}% on the balance above`;
     } else if (data.numberOfTiers === 3) {
@@ -121,7 +126,7 @@ export function useWordExport() {
     }
 
     // Build fee rate tiers table (showing the rate scale) - Table 1A
-    const feeRateTiers = data.tierRates.slice(0, data.numberOfTiers).map((rate, i) => {
+    const feeRateTiers = effectiveRates.slice(0, data.numberOfTiers).map((rate, i) => {
       let tierRange: string;
       if (data.numberOfTiers === 2) {
         // 2 tiers: "First $1,000,000" and "$1,000,000+"
@@ -175,7 +180,7 @@ export function useWordExport() {
       const tierMin = tierThresholds[i] || 0;
       const tierMax = tierThresholds[i + 1] || Infinity;
       const tierSize = tierMax - tierMin;
-      const rate = data.tierRates[i] || 0;
+      const rate = effectiveRates[i] || 0;
 
       // Calculate how much of the balance falls in this tier
       let balanceInTier = 0;
@@ -228,9 +233,9 @@ export function useWordExport() {
       : 0;
 
     // Calculate tier fees based on correct balances
-    const tier1Rate = data.tierRates[0] || 0;
-    const tier2Rate = data.tierRates[1] || 0;
-    const tier3Rate = data.tierRates[2] || 0;
+    const tier1Rate = effectiveRates[0] || 0;
+    const tier2Rate = effectiveRates[1] || 0;
+    const tier3Rate = effectiveRates[2] || 0;
 
     const tier1Fee = tier1Balance * (tier1Rate / 100);
     const tier2Fee = tier2Balance * (tier2Rate / 100);
@@ -503,9 +508,12 @@ export function useWordExport() {
       isExistingPortfolioService: (data.hasPAS && data.pasItems.some(i => i.isNew === false)) || (data.hasMPS && data.mpsItems.some(i => i.isNew === false)),
       isNewPortfolioService: (data.hasPAS && data.pasItems.some(i => i.isNew === true)) || (data.hasMPS && data.mpsItems.some(i => i.isNew === true)),
       // portfolioServiceAccountNote - blank if 1 account, show count if more than 1
-      portfolioServiceAccountNote: (data.pasItems.length + data.mpsItems.length) > 1
-        ? `Based on ${data.pasItems.length + data.mpsItems.length} accounts.`
-        : '',
+      // Only count accounts for the services actually selected
+      portfolioServiceAccountNote: (() => {
+        const count = (data.hasPAS ? data.pasItems.filter(i => i.isNew !== null).length : 0)
+          + (data.hasMPS ? data.mpsItems.filter(i => i.isNew !== null).length : 0);
+        return count > 1 ? `Based on ${count} accounts.` : '';
+      })(),
 
       // SMA
       hasSMA: data.smaStatus === 'new' || data.smaStatus === 'existing',
@@ -515,15 +523,13 @@ export function useWordExport() {
       // smaFeeType - actual % for new SMA, "Fixed" for existing
       smaFeeType: data.smaStatus === 'new'
         ? (data.smaInvestedAmount > 0 && data.smaFees
-          ? formatPercent(((data.smaFees.administrationFee || 0) + 60 + 150) / data.smaInvestedAmount * 100)
-          : (data.smaTotal > 0 && data.smaInvestedAmount > 0
-            ? formatPercent((data.smaTotal / data.smaInvestedAmount) * 100)
-            : 'Tiered'))
+          ? formatPercent(data.smaFees.total / data.smaInvestedAmount * 100)
+          : 'Tiered')
         : 'Fixed',
       smaTotalFee: formatCurrency(data.smaTotal),
-      // smaTotalPercent = (administrationFee + 60 + 150) / SMA balance
+      // smaTotalPercent = total SMA fees / SMA balance
       smaTotalPercent: data.smaInvestedAmount > 0 && data.smaFees
-        ? formatPercent(((data.smaFees.administrationFee || 0) + 60 + 150) / data.smaInvestedAmount * 100)
+        ? formatPercent(data.smaFees.total / data.smaInvestedAmount * 100)
         : '',
       smaAccountNote: `Based on ${data.smaAccountCount} SMA account(s).`,
       smaBalanceNote: `Based on estimated SMA balance of ${formatCurrency(data.smaInvestedAmount)}.`,

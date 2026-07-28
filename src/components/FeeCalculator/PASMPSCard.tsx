@@ -4,7 +4,7 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Plus, Trash2, AlertTriangle } from 'lucide-react';
-import { PASMPSItem, DEFAULT_PASMPS_FEES, SHAW_SPLIT, BPF_SPLIT } from './types';
+import { PASMPSItem } from './types';
 
 interface PASMPSCardProps {
   hasPAS: boolean;
@@ -50,19 +50,6 @@ export function PASMPSCard({
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     }).format(value);
-  };
-
-  // Calculate fee breakdown per item
-  const getItemFee = (type: 'pas' | 'mps', isNew: boolean | null) => {
-    if (isNew === null) return null;
-    const fee = type === 'pas' 
-      ? (isNew ? DEFAULT_PASMPS_FEES.pasNew : DEFAULT_PASMPS_FEES.pasExisting)
-      : (isNew ? DEFAULT_PASMPS_FEES.mpsNew : DEFAULT_PASMPS_FEES.mpsExisting);
-    return {
-      total: fee,
-      shaw: fee * SHAW_SPLIT,
-      bpf: fee * BPF_SPLIT
-    };
   };
 
   return (
@@ -124,7 +111,6 @@ export function PASMPSCard({
           </div>
           <div className="space-y-3">
             {pasItems.map((item, index) => {
-              const itemFee = getItemFee('pas', item.isNew);
               return (
                 <div key={item.id} className="p-3 bg-muted/30 rounded-lg">
                   <div className="flex items-center justify-between gap-4">
@@ -182,7 +168,6 @@ export function PASMPSCard({
           </div>
           <div className="space-y-3">
             {mpsItems.map((item, index) => {
-              const itemFee = getItemFee('mps', item.isNew);
               return (
                 <div key={item.id} className="p-3 bg-muted/30 rounded-lg">
                   <div className="flex items-center justify-between gap-4">
