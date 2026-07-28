@@ -83,8 +83,8 @@ export const SHAW_SPLIT = 0.485;
 export const BPF_SPLIT = 0.515;
 
 export const HEFFRON_SMSF_FEES: SMSFFees = {
-  administrationFee: 2010,
-  auditFee: 585,
+  administrationFee: 2090,
+  auditFee: 610,
   asicAgentFee: 210,
 };
 
@@ -96,7 +96,7 @@ export const RYANS_SMSF_FEES: SMSFFees = {
 
 export const HEFFRON_DOCUMENT_SERVICES: DocumentService[] = [
   { id: 'smsf-establishment', name: 'SMSF Establishment Service', fee: 550, selected: false, quantity: 1 },
-  { id: 'trustee-company', name: 'SMSF Trustee Company Establishment', fee: 990, selected: false, quantity: 1 },
+  { id: 'trustee-company', name: 'SMSF Trustee Company Establishment', fee: 1007, selected: false, quantity: 1 },
   { id: 'pension-establishment', name: 'Pension Establishment', fee: 330, selected: false, quantity: 1 },
   { id: 'pension-commutation', name: 'Full/Partial Pension Commutation', fee: 330, selected: false, quantity: 1 },
   { id: 'lump-sum', name: 'Lump Sum from Accumulation', fee: 165, selected: false, quantity: 1 },
